@@ -115,6 +115,11 @@ pub fn live(ready: impl Fn(bool) + 'static) -> Result<(), JsValue> {
     post("start", "")
 }
 
+/// Une image du verre en direct (`data:`), envoyée par le composant natif.
+pub fn on_frame(handler: impl Fn(&str) + 'static) {
+    on("frame", handler);
+}
+
 /// Demande le fond d'écran, utilisé quand le rendu en direct est impossible.
 /// La demande peut partir pendant une réponse : l'abonnement est pris à l'avance.
 pub fn on_wallpaper(ready: impl Fn(String) + 'static) {

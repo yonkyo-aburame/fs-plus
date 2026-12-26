@@ -38,6 +38,9 @@ fn is_maximized() -> bool {
 pub fn start(doc: &Document) -> Result<(), JsValue> {
     let window = web_sys::window().ok_or("window")?;
     let html = doc.document_element().ok_or("html")?;
+    if crate::settings::mac() {
+        let _ = html.set_attribute("data-fs-mac", "");
+    }
 
     // Les icônes viennent de la police système de Windows (voir style.css).
     let controls = doc.create_element("div")?;

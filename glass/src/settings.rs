@@ -347,6 +347,11 @@ fn html(french: bool) -> String {
      )
         })
         .collect();
+    let follow = if mac() {
+        t("Suivre macOS", "Follow macOS")
+    } else {
+        t("Suivre Windows", "Follow Windows")
+    };
     format!(
         "<div class=\"lg-head\"><div>\
   <p class=\"text-muted-foreground text-xs font-semibold tracking-wide uppercase\">Liquid Glass</p>\
@@ -369,7 +374,7 @@ fn html(french: bool) -> String {
  t("Type de verre", "Glass type"),
         t("Apparence automatique", "Automatic appearance"),
         t("Non", "Off"),
-        t("Suivre Windows", "Follow Windows"),
+        follow,
         t("La nuit (20 h – 8 h)", "At night (8 pm – 8 am)"),
         t("Réglages avancés", "Advanced settings"),
  t("Aperçu", "Preview"),
@@ -378,6 +383,13 @@ fn html(french: bool) -> String {
         t("Code d'un réglage à appliquer", "Settings code to apply"),
         t("Coller le code d'un autre réglage", "Paste a settings code"),
     )
+}
+
+/// L'application tourne-t-elle sur macOS ?
+pub fn mac() -> bool {
+    web_sys::window()
+        .and_then(|w| w.navigator().platform().ok())
+        .is_some_and(|p| p.contains("Mac"))
 }
 
 /// Interface en français, sauf si l'application est en anglais.

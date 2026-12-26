@@ -5,7 +5,8 @@
   /*PC*/
   /*EFFORT*/
   /*QUOTE*/
-  /*PANEL*/
+  /*FOLLOW*/
+  
   /*WORK*/
   /*MODULE*/
   // La page interdit le WebAssembly. Le module est déjà converti en JavaScript :

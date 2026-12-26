@@ -55,10 +55,17 @@ fn html(french: bool) -> String {
         "Recevoir aussi les versions alpha",
         "Also receive alpha versions",
     );
-    let hotkey = t(
-        "Raccourci global Ctrl+Alt+F pour montrer ou cacher l'application",
-        "Global shortcut Ctrl+Alt+F to show or hide the app",
-    );
+    let hotkey = if settings::mac() {
+        t(
+            "Raccourci global Ctrl+Option+F pour montrer ou cacher l'application",
+            "Global shortcut Ctrl+Option+F to show or hide the app",
+        )
+    } else {
+        t(
+            "Raccourci global Ctrl+Alt+F pour montrer ou cacher l'application",
+            "Global shortcut Ctrl+Alt+F to show or hide the app",
+        )
+    };
     format!(
         "<div class=\"lg-head\"><div>\
          <p class=\"text-muted-foreground text-xs font-semibold tracking-wide uppercase\">FS Plus</p>\

@@ -1,0 +1,71 @@
+#!/bin/sh
+# FS Plus pour FranceStudent IA sur macOS.
+# Ouvre une copie de l'application officielle avec l'addon, sans modifier l'originale.
+set -eu
+
+BASE="$HOME/Library/Application Support/FS Plus"
+WORK="$BASE/App/FranceStudent IA.app"
+DYLIB="$BASE/fsplus.dylib"
+CONTENTS="$(cd "$(dirname "$0")/.." && pwd)"
+RES="$CONTENTS/Resources"
+LAUNCHER="$RES/launcher"
+BUNDLED="$RES/fsplus.dylib"
+
+alert() {
+  /usr/bin/osascript -e "display alert \"FS Plus\" message \"$1\" as critical" >/dev/null 2>&1 || true
+}
+
+mkdir -p "$BASE/App"
+
+# Application officielle installee.
+SRC="${FSPLUS_APP:-}"
+if [ -z "$SRC" ] || [ ! -d "$SRC" ]; then
+  for candidate in "/Applications/FranceStudent IA.app" "$HOME/Applications/FranceStudent IA.app"; do
+    if [ -d "$candidate" ]; then
+      SRC="$candidate"
+      break
+    fi
+  done
+fi
+if [ -z "$SRC" ] || [ ! -d "$SRC" ]; then
+  found=$(/usr/bin/mdfind "kMDItemCFBundleIdentifier == 'org.francestudent.gpt'" 2>/dev/null | head -n 1 || true)
+  if [ -n "$found" ] && [ -d "$found" ]; then
+    SRC="$found"
+  fi
+fi
+if [ -z "$SRC" ] || [ ! -f "$SRC/Contents/MacOS/francestudent-gpt" ]; then
+  alert "Installe d'abord FranceStudent IA, puis rouvre FS Plus."
+  exit 1
+fi
+
+# Copie de travail, refaite quand l'application officielle change.
+fresh=0
+if [ ! -f "$WORK/Contents/MacOS/francestudent-gpt.real" ] || [ "$SRC/Contents/Info.plist" -nt "$WORK/Contents/Info.plist" ]; then
+  rm -rf "$WORK"
+  mkdir -p "$(dirname "$WORK")"
+  /usr/bin/ditto "$SRC" "$WORK"
+  mv "$WORK/Contents/MacOS/francestudent-gpt" "$WORK/Contents/MacOS/francestudent-gpt.real"
+  fresh=1
+fi
+
+# Lanceur et signature ad-hoc sans protection renforcee : dyld accepte alors l'addon.
+changed=0
+if [ "$fresh" = 1 ] || ! /usr/bin/cmp -s "$LAUNCHER" "$WORK/Contents/MacOS/francestudent-gpt"; then
+  cp "$LAUNCHER" "$WORK/Contents/MacOS/francestudent-gpt"
+  chmod +x "$WORK/Contents/MacOS/francestudent-gpt"
+  changed=1
+fi
+if [ "$changed" = 1 ]; then
+  /usr/bin/codesign --force --sign - "$WORK/Contents/MacOS/francestudent-gpt.real" >/dev/null 2>&1 || true
+  /usr/bin/codesign --force --sign - "$WORK/Contents/MacOS/francestudent-gpt" >/dev/null 2>&1 || true
+  /usr/bin/codesign --force --sign - "$WORK" >/dev/null 2>&1 || true
+fi
+
+# Addon : la copie jointe, sauf si une mise a jour plus recente est deja installee.
+if [ ! -f "$DYLIB" ] || [ "$BUNDLED" -nt "$DYLIB" ]; then
+  cp "$BUNDLED" "$DYLIB.tmp"
+  mv -f "$DYLIB.tmp" "$DYLIB"
+  /usr/bin/codesign --force --sign - "$DYLIB" >/dev/null 2>&1 || true
+fi
+
+exec "$WORK/Contents/MacOS/francestudent-gpt" "$@"

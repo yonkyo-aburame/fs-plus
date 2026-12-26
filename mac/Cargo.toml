@@ -1,0 +1,25 @@
+[package]
+name = "fs-plus-mac"
+version = "0.3.0-alpha.13"
+description = "FS Plus pour FranceStudent IA sur macOS"
+edition = "2021"
+license = "MIT"
+
+# Composant chargé par dyld dans une copie de l'application (DYLD_INSERT_LIBRARIES).
+[lib]
+name = "fsplus"
+crate-type = ["cdylib"]
+
+[dependencies]
+ed25519-dalek = { version = "2.2.0", default-features = false }
+serde_json = "1"
+sha2 = { version = "0.10", default-features = false }
+work-core = { path = "../work-core" }
+
+[profile.release]
+lto = true
+strip = true
+panic = "unwind"
+
+# Projet autonome.
+[workspace]

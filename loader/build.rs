@@ -1,32 +1,37 @@
-//! Assemble le script de la page : le module du verre et son chargeur.
+//! Assemble le script de la page : contrôle du PC, effort, citation, suivi, Work et verre.
 
 use std::{env, fs, path::Path};
 
-fn main() {
-    let pkg = Path::new("../glass/pkg");
-    let (glue, module) = (pkg.join("glass.js"), pkg.join("glass_module.js"));
-    println!("cargo:rerun-if-changed={}", glue.display());
-    println!("cargo:rerun-if-changed={}", module.display());
-    println!("cargo:rerun-if-changed=src/page.js");
-    println!("cargo:rerun-if-changed=src/pc.js");
-    println!("cargo:rerun-if-changed=src/effort.js");
-    println!("cargo:rerun-if-changed=src/quote.js");
-    println!("cargo:rerun-if-changed=src/work.js");
-    println!("cargo:rerun-if-changed=src/panel.js");
-    let read = |path: &Path| {
-        fs::read_to_string(path).expect("lancer build.ps1, qui compile d'abord glass/")
-    };
-    let page = read(Path::new("src/page.js"))
-        .replace("/*PC*/", &read(Path::new("src/pc.js")))
-        .replace("/*EFFORT*/", &read(Path::new("src/effort.js")))
-        .replace("/*QUOTE*/", &read(Path::new("src/quote.js")))
-        .replace("/*PANEL*/", &read(Path::new("src/panel.js")))
-        .replace("/*WORK*/", &read(Path::new("src/work.js")))
-        .replace("/*MODULE*/", &read(&module))
-        .replace("/*GLUE*/", &read(&glue));
-    fs::write(
-        Path::new(&env::var("OUT_DIR").unwrap()).join("page.js"),
-        page,
+const PARTS: [(&str, &[&str]); 5] = [
+    ("PC", &["pc.js"]),
+    ("EFFORT", &["effort.js"]),
+    ("QUOTE", &["quote.js"]),
+    ("FOLLOW", &["follow.js"]),
+    ("WORK", &["panel.js", "work.js"]),
+];
+
+/// Isole une partie : si elle échoue, le reste continue et l'erreur part dans le journal.
+fn guard(name: &str, code: &str) -> String {
+    format!(
+        "try {{\n{code}\n}} catch (e) {{ window.chrome.webview.postMessage('fsplus:report:{name} : ' + (e?.stack ?? e)); }}\n"
     )
-    .unwrap();
+}
+
+fn main() {
+    let read = |path: &Path| {
+        println!("cargo:rerun-if-changed={}", path.display());
+        fs::read_to_string(path).expect("compiler d'abord glass/ avec build.ps1")
+    };
+    let src = Path::new("src");
+    let pkg = Path::new("../glass/pkg");
+    let mut page = read(&src.join("page.js"));
+    for (name, files) in PARTS {
+        let code: String = files.iter().map(|f| read(&src.join(f)) + "\n").collect();
+        page = page.replace(&format!("/*{name}*/"), &guard(name, &code));
+    }
+    let page = page
+        .replace("/*MODULE*/", &read(&pkg.join("glass_module.js")))
+        .replace("/*GLUE*/", &read(&pkg.join("glass.js")));
+    let out = env::var("OUT_DIR").unwrap();
+    fs::write(Path::new(&out).join("page.js"), page).unwrap();
 }

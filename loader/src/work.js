@@ -422,7 +422,9 @@
     { id: 'dossier', hint: 'Changer de dossier de travail', run: () => pickFolder() },
     { id: 'changes', hint: 'Voir les fichiers modifiés', run: showGit },
     { id: 'files', hint: 'Voir les fichiers du projet', run: () => board?.show('files') },
-    { id: 'browse', hint: 'Ouvrir le navigateur', run: () => board?.show('browse') },
+    ...(/Mac/.test(globalThis.navigator?.platform)
+      ? []
+      : [{ id: 'browse', hint: 'Ouvrir le navigateur', run: () => board?.show('browse') }]),
     { id: 'terminal', hint: 'Ouvrir le terminal', run: () => board?.openTerminal() },
     { id: 'annuler', hint: 'Annuler la dernière modification', run: undoLast },
     { id: 'actions', hint: 'Ouvrir le panneau des actions', run: () => board?.show('actions') },
@@ -712,6 +714,9 @@
       const step = record('browse', { command: command.replace(/^fswork\s+browse\s*/i, '') });
       if (stopped) return refuse(step, STOP);
       if (!allowed('run_command')) return refuse(step, 'Refused: this agent cannot use the browser.');
+      if (/Mac/.test(globalThis.navigator?.platform)) {
+        return refuse(step, 'The built-in browser is only available on Windows for now.');
+      }
       try {
  const output = await useBrowser(command);
         finish(step, 'done', output);
@@ -989,6 +994,12 @@
       if (menu && !menu.node.contains(e.target) && ![agent, folder].includes(e.target)) closeMenu();
     });
     window.addEventListener('keydown', keys, true);
+    window.addEventListener('keydown', (e) => {
+      if (!e.isTrusted || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.code !== 'KeyW') return;
+      e.preventDefault();
+      setMode(mode === 'off' ? last : 'off');
+      if (mode !== 'off') readProject();
+    });
     steps.forEach(show);
     refresh();
     readProject();

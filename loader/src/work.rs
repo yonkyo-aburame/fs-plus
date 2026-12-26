@@ -81,9 +81,10 @@ fn perform(request: &Value) -> Outcome<Value> {
         "read" => read(text("path")),
         "changes" => changes(),
         "diff" => diff(text("path")),
+        "reveal" => reveal(text("path")),
         "term_start" => {
             consent()?;
-     crate::terminal::start(&workspace()?).map(|_| Value::Null)
+            crate::terminal::start(&workspace()?).map(|_| Value::Null)
         }
         "term_write" => crate::terminal::write(text("text")).map(|_| Value::Null),
         "term_stop" => {
@@ -102,7 +103,7 @@ fn consent() -> Outcome<()> {
     let mut allowed = ALLOWED.lock().map_err(|e| e.to_string())?;
     if !*allowed {
         let answer = unsafe {
-     MessageBoxW(
+            MessageBoxW(
   Some(crate::window::handle()),
          w!("Ouvrir le terminal du mode Work ?\n\nIl peut lancer n'importe quelle commande sur ce PC."),
   w!("FS Plus"),
@@ -333,6 +334,19 @@ fn ask(args: &[&str]) -> Outcome<String> {
     } else {
         Err(String::from_utf8_lossy(&output.stderr).trim().to_owned())
     }
+}
+
+/// Montre un fichier dans l'Explorateur, sans l'ouvrir.
+fn reveal(path: &str) -> Outcome<Value> {
+    let file = inside(path)?;
+    if !file.exists() {
+        return Err("Fichier introuvable.".into());
+    }
+    Command::new("explorer.exe")
+        .raw_arg(format!("/select,\"{}\"", file.display()))
+        .spawn()
+        .map_err(failed)?;
+    Ok(Value::Null)
 }
 
 /// Texte d'un fichier du projet. `null` s'il est trop gros ou si ce n'est pas du texte.

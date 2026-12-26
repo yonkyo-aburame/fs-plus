@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b><a href="https://github.com/extraopaa/fs-plus/releases/download/v0.3.0-alpha.5/FS-Plus-Setup.exe">⬇️ Télécharger FS-Plus-Setup.exe</a></b>
+  <b><a href="https://github.com/extraopaa/fs-plus/releases/download/v0.3.0-alpha.5/FS-Plus-Setup.exe">⬇️ Version officielle de FS Plus</a></b>
   &nbsp;·&nbsp; <a href="../../releases">Nouveautés</a>
   &nbsp;·&nbsp; <a href="../../issues/new/choose">Signaler un problème</a>
 </p>
@@ -14,6 +14,27 @@ PC. Il ne modifie pas le fichier de l'application, ne contient pas son code et s
 > [!WARNING]
 > **Version alpha.** Des bugs sont possibles et tout peut encore changer. Projet indépendant, testé
 > avec FranceStudent IA 0.3.2 sur Windows 11.
+
+> [!IMPORTANT]
+> **Ce dépôt est un fork, en pré-alpha.** FS Plus est créé par [extraopaa](https://github.com/extraopaa/fs-plus),
+> avec la version Mac et le suivi des réponses. [Tiplot](https://github.com/Tiplot/fs-plus) apporte l'effort,
+> **Demander** et les améliorations du contrôle du PC. [yonkyo-aburame](https://github.com/yonkyo-aburame/fs-plus)
+> apporte ce mode Work et les applis Linux, Android et iPhone.
+
+## Selon ton appareil
+
+| | Ce que tu as | État |
+|---|---|---|
+| **Windows** | Tout | Compilé, à tester en entier |
+| **macOS** | Tout, sauf Browse et la vitesse des gestes | Jamais essayé sur un vrai Mac avec ce Work |
+| **Linux** | Le site officiel, avec l'effort et **Demander** | Jamais essayé par une personne |
+| **Android** (APK) | Le site officiel, avec l'effort et **Demander** | Jamais essayé sur un téléphone |
+| **iPhone** (IPA) | Le site officiel, avec l'effort et **Demander** | Jamais essayé sur un iPhone |
+
+Les applis Linux, Android et iPhone ne sont **pas des applis officielles** de France Student. Elles ouvrent
+`ia.francestudent.org` et n'ont ni Work, ni terminal, ni contrôle de l'appareil. L'IPA n'est pas signée : il
+faut la signer avec son propre compte Apple, par exemple avec AltStore ou SideStore, et la renouveler tous les
+7 jours avec un compte gratuit. L'APK a une clé d'essai : désinstalle l'ancienne avant d'en mettre une autre.
 
 ## Ce qu'il ajoute
 
@@ -48,7 +69,7 @@ Clique sur la pastille du modèle, dans la zone de saisie, et déplace le curseu
 
 ## Mode Work (alpha)
 
-Work, le sélecteur d'effort et **Demander** sont dans la [pré-version 0.3.0-alpha.6](https://github.com/Tiplot/fs-plus/releases/tag/v0.3.0-alpha.6), à installer à la main : le bouton de téléchargement mène encore à la 0.3.0-alpha.5.
+Les fichiers sont dans les [versions de ce fork](https://github.com/yonkyo-aburame/fs-plus/releases), à installer à la main. Une mise à jour officielle de FS Plus remplace ce Work par celui de l'auteur.
 
 > [!WARNING]
 > **Pas fini.** Des parties peuvent ne pas marcher. Travaille sur un projet sauvegardé, et relis ce que l'IA change.
@@ -62,7 +83,7 @@ Mode apporté par [yonkyo-aburame](https://github.com/yonkyo-aburame/fs-plus).
 | | |
 |---|---|
 | 📝 **Changes** | Les fichiers modifiés depuis le dernier commit, avec les lignes ajoutées et retirées. Un clic montre le détail. Sans Git, seules les modifications de l'IA sont listées. |
-| 📁 **Files** | L'arborescence du projet et la lecture des fichiers. |
+| 📁 **Files** | L'arborescence du projet, un filtre, la lecture des fichiers et **Afficher dans l'Explorateur**. |
 | 🌐 **Browse** | Un navigateur intégré, avec un profil séparé de FranceStudent. Les agents Build et Testeur peuvent y ouvrir une page, la lire, cliquer et écrire, sauf dans les mots de passe. |
 | ⌨️ **Terminal** | Une invite de commandes sous le chat, dans le dossier du projet. Elle est à toi : l'IA n'y écrit pas. |
 | 🤖 **Agents** | Plan, Build, Équipe, Codeur, Reviewer et Testeur. Les outils interdits à un agent sont bloqués. |

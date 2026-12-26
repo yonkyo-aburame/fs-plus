@@ -1,0 +1,10 @@
+fsplus.js
+icons/
+target/
+gen/
+build/
+.gradle/
+*.xcodeproj/
+Info.plist
+icon.png
+Cargo.lock

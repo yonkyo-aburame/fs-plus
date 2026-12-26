@@ -39,10 +39,34 @@ fn html(french: bool) -> String {
  format!("<button type=\"button\" data-fs-speed=\"{id}\">{label}</button>")
     })
     .collect();
-    let speed_row = format!(
+    // La vitesse des gestes n'existe que sous Windows.
+    let speed_row = if settings::mac() { String::new() } else { format!(
         "<div class=\"fs-line\"><span>{}</span><span role=\"group\">{speeds}</span></div>",
  t("Vitesse des gestes", "Gesture speed")
-    );
+    ) };
+    let mac = settings::mac();
+    let intro = if mac {
+        t(
+            "L'IA voit l'écran et utilise la souris et le clavier quand tu le demandes, avec les modèles Claude et GPT. Il faut aussi, dans Paramètres > Ordinateur : activer les outils, choisir un dossier et ne pas désactiver les commandes. Chaque commande compte comme un message dans ta limite du jour. Une courte consigne est ajoutée à ton premier message. Échap deux fois de suite arrête tout. Sur Mac, autorise aussi FS Plus dans Réglages Système > Confidentialité et sécurité, dans Accessibilité et Enregistrement de l'écran.",
+            "The AI sees the screen and uses the mouse and keyboard when you ask, with Claude and GPT models. In Settings > Computer, you also need to turn on the tools, choose a folder and keep commands enabled. Each command counts as a message in your daily limit. A short note is added to your first message. Press Esc twice to stop everything. On Mac, also allow FS Plus in System Settings > Privacy & Security, under Accessibility and Screen Recording.",
+        )
+    } else {
+        t(
+            "L'IA voit l'écran et utilise la souris et le clavier quand tu le demandes, avec les modèles Claude et GPT. Il faut aussi, dans Paramètres > Ordinateur : activer les outils, choisir un dossier et ne pas désactiver les commandes. Chaque commande compte comme un message dans ta limite du jour. Une courte consigne est ajoutée à ton premier message. Échap deux fois de suite arrête tout.",
+            "The AI sees the screen and uses the mouse and keyboard when you ask, with Claude and GPT models. In Settings > Computer, you also need to turn on the tools, choose a folder and keep commands enabled. Each command counts as a message in your daily limit. A short note is added to your first message. Press Esc twice to stop everything.",
+        )
+    };
+    let confirm_hint = if mac {
+        t(
+            "L'IA demande ton accord dans une fenêtre avant chaque clic, frappe ou commande.",
+            "The AI asks for your consent in a window before every click, keystroke or command.",
+        )
+    } else {
+        t(
+            "L'IA demande ton accord dans une fenêtre Windows avant chaque clic, frappe ou commande.",
+            "The AI asks for your consent in a Windows dialog before every click, keystroke or command.",
+        )
+    };
     format!(
  "<div class=\"lg-head\"><div>\
          <p class=\"text-muted-foreground text-xs font-semibold tracking-wide uppercase\">{0}</p>\
@@ -52,15 +76,9 @@ fn html(french: bool) -> String {
   <div class=\"fs-line\"><span>{2}<br><small class=\"text-muted-foreground\">{3}</small></span>\
   <button type=\"button\" role=\"switch\" class=\"lg-switch\" id=\"fs-control-confirm\" aria-label=\"{2}\"></button></div>{4}",
         t("Contrôle du PC", "PC control"),
-        t(
-     "L'IA voit l'écran et utilise la souris et le clavier quand tu le demandes, avec les modèles Claude et GPT. Il faut aussi, dans Paramètres > Ordinateur : activer les outils, choisir un dossier et ne pas désactiver les commandes. Chaque commande compte comme un message dans ta limite du jour. Une courte consigne est ajoutée à ton premier message. Échap deux fois de suite arrête tout.",
-     "The AI sees the screen and uses the mouse and keyboard when you ask, with Claude and GPT models. In Settings > Computer, you also need to turn on the tools, choose a folder and keep commands enabled. Each command counts as a message in your daily limit. A short note is added to your first message. Press Esc twice to stop everything."
- ),
+        intro,
         confirm,
-        t(
-            "L'IA demande ton accord dans une fenêtre Windows avant chaque clic, frappe ou commande.",
-            "The AI asks for your consent in a Windows dialog before every click, keystroke or command."
-        ),
+        confirm_hint,
         speed_row,
     )
 }
@@ -335,6 +353,67 @@ fn confirm_on() -> bool {
     CONFIRM.with(|c| c.get())
 }
 
+/// Bandeau d'arrêt dans la page, sur macOS seulement : le bandeau natif n'existe que
+/// sous Windows. Affiché quand le contrôle est prêt.
+fn banner(doc: &Document) {
+    let show = settings::mac() && STATUS.with(|s| s.borrow().as_str() == "ready");
+    let Some(body) = doc.body() else {
+        return;
+    };
+    let existing = doc.get_element_by_id("fs-control-banner");
+    if !show {
+        if let Some(el) = existing {
+            let _ = el.remove_attribute("data-on");
+        }
+        return;
+    }
+    let french = settings::french(doc);
+    let (text, stop) = if french {
+        ("L'IA contrôle ton PC", "Arrêter")
+    } else {
+        ("The AI is controlling your PC", "Stop")
+    };
+    let el = match existing {
+        Some(el) => el,
+        None => {
+            let Ok(el) = doc.create_element("div") else {
+                return;
+            };
+            el.set_id("fs-control-banner");
+            let _ = el.set_attribute("role", "status");
+            let _ = body.append_child(&el);
+            el
+        }
+    };
+    match el.query_selector("span").ok().flatten() {
+        Some(span) => {
+            if span.text_content().as_deref() != Some(text) {
+                span.set_text_content(Some(text));
+            }
+            if let Some(button) = doc.get_element_by_id("fs-control-stop") {
+                if button.text_content().as_deref() != Some(stop) {
+                    button.set_text_content(Some(stop));
+                }
+            }
+        }
+        None => {
+            let (Ok(span), Ok(button)) = (doc.create_element("span"), doc.create_element("button"))
+            else {
+                return;
+            };
+            span.set_text_content(Some(text));
+            button.set_id("fs-control-stop");
+            let _ = button.set_attribute("type", "button");
+            button.set_text_content(Some(stop));
+            let _ = el.append_child(&span);
+            let _ = el.append_child(&button);
+        }
+    }
+    if !el.has_attribute("data-on") {
+        let _ = el.set_attribute("data-on", "");
+    }
+}
+
 /// Met à jour les interrupteurs et l'état, sans rien réécrire s'ils sont déjà justes.
 fn show(doc: &Document) {
     if let Some(switch) = doc.get_element_by_id("fs-control-on") {
@@ -374,6 +453,7 @@ fn show(doc: &Document) {
             line.set_text_content(Some(want));
         }
     }
+    banner(doc);
 }
 
 pub fn start(doc: &Document) -> Result<(), JsValue> {
@@ -424,6 +504,8 @@ pub fn start(doc: &Document) -> Result<(), JsValue> {
             desktop::control(if on() { "off" } else { "on" });
         } else if target.id() == "fs-control-confirm" {
             desktop::control(if confirm_on() { "noconfirm" } else { "confirm" });
+        } else if target.id() == "fs-control-stop" {
+            desktop::control("off");
         }
     })?;
     desktop::control("status");

@@ -49,6 +49,8 @@ struct Glass {
     timer: Cell<i32>,
     /// Le fond est capturé et réfracté en direct par l'application.
     live: Cell<bool>,
+    /// Dernière image du verre en direct, affichée derrière le contenu.
+    live_img: RefCell<Option<HtmlImageElement>>,
     /// Dernières positions envoyées.
     sent: RefCell<String>,
     settled: Cell<bool>,
@@ -648,6 +650,7 @@ pub fn start() -> Result<(), JsValue> {
         settle: RefCell::new(None),
         timer: Cell::new(0),
         live: Cell::new(false),
+        live_img: RefCell::new(None),
         sent: RefCell::default(),
         settled: Cell::new(false),
         look: Cell::new(Look::load()),
@@ -751,6 +754,28 @@ pub fn start() -> Result<(), JsValue> {
     desktop::on_wallpaper(move |url| {
         if let Err(e) = g.clone().show_photo(&url, f.clone()) {
             desktop::report(&format!("fond non affiché : {e:?}"));
+        }
+    });
+    // Images du verre en direct : un calque derrière la page, que le verre réfracte.
+    let g = glass.clone();
+    desktop::on_frame(move |url| {
+        if url.is_empty() {
+            return;
+        }
+        let mut slot = g.live_img.borrow_mut();
+        if slot.is_none() {
+            let Ok(img) = HtmlImageElement::new() else {
+                return;
+            };
+            img.set_id("lg-live");
+            let _ = img.set_attribute("alt", "");
+            if let Some(body) = g.doc.body() {
+                let _ = body.append_child(&img);
+            }
+            *slot = Some(img);
+        }
+        if let Some(img) = slot.as_ref() {
+            img.set_src(url);
         }
     });
     let (g, f, win) = (glass.clone(), frame.clone(), window.clone());

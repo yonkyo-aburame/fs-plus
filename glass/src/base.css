@@ -49,6 +49,32 @@ html[data-maximized] #lg-controls [data-action=close], html[data-maximized] body
 #lg-controls button:focus-visible { outline: 2px solid var(--ring); outline-offset: -3px; }
 html[data-inactive] #lg-controls button:not(:hover) { color: color-mix(in srgb, var(--foreground) 45%, transparent); }
 
+/* Boutons de fenetre macOS : icones vectorielles, sans police Windows. */
+html[data-fs-mac] #lg-controls button { font: 0/0 -apple-system, system-ui, sans-serif; }
+html[data-fs-mac] #lg-controls button::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  -webkit-mask: var(--lg-icon) center / 16px 16px no-repeat;
+  mask: var(--lg-icon) center / 16px 16px no-repeat;
+}
+html[data-fs-mac] #lg-controls [data-action=pin] {
+  --lg-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z'/%3E%3C/svg%3E");
+}
+html[data-fs-mac] #lg-controls [data-action=minimize] {
+  --lg-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+}
+html[data-fs-mac] #lg-controls [data-action=zoom] {
+  --lg-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='16' height='16' rx='2'/%3E%3C/svg%3E");
+}
+html[data-fs-mac][data-maximized] #lg-controls [data-action=zoom] {
+  --lg-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='8' y='8' width='12' height='12' rx='2'/%3E%3Cpath d='M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3'/%3E%3C/svg%3E");
+}
+html[data-fs-mac] #lg-controls [data-action=close] {
+  --lg-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+}
+
 /* Le bouton de l'en-tete rejoint la ligne des boutons de fenetre. */
 .app-shell { padding-top: 32px; }
 .app-shell:has(header.sticky) { padding-top: 0; }
@@ -197,3 +223,34 @@ button[data-fs-speed][aria-pressed="true"] { background: #e4e4e7 !important; bor
 .fs-actions .lg-button { margin-top: 0; }
 .fs-actions .fs-main { background: #006cff; color: #fff; }
 .fs-actions .fs-main:hover { background: #005ce0; }
+
+/* Bandeau d'arret du controle du PC, dans la page (macOS). */
+#fs-control-banner {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483002;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px 8px 16px;
+  border-radius: 999px;
+  background: rgba(24, 24, 27, .92);
+  color: #fff;
+  font: 13px/1.2 -apple-system, system-ui, sans-serif;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+  pointer-events: auto;
+  white-space: nowrap;
+}
+#fs-control-banner[data-on] { display: flex; }
+#fs-control-stop {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

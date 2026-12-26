@@ -12,6 +12,7 @@ const fsWorkPanel = ({ native, browse, el, button, diff, drawLines, edited, acti
     reload: 'M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5',
   };
   const NAMES = { changes: 'Changes', files: 'Files', browse: 'Browse', actions: 'Actions' };
+  if (/Mac/.test(navigator.platform)) delete NAMES.browse;
   const icon = (name) => {
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg');
@@ -29,10 +30,11 @@ const fsWorkPanel = ({ native, browse, el, button, diff, drawLines, edited, acti
     node.append(icon(name));
     return node;
   };
+  const MAC = /Mac/.test(navigator.platform); // Browse n'existe que sous Windows
   const note = (text, problem) => el('small', problem ? 'fw-note fw-problem' : 'fw-note', text);
   const UNREADABLE = 'Aperçu impossible : fichier trop gros ou qui n\'est pas du texte.';
 
-  let tabs = ['changes', 'files', 'browse', 'actions'];
+  let tabs = Object.keys(NAMES);
   let current = 'changes';
   let open = false;
   let enabled = false;
@@ -88,6 +90,8 @@ const fsWorkPanel = ({ native, browse, el, button, diff, drawLines, edited, acti
         load: async () => {
    const answer = await native('diff', { path: item.path });
    if (typeof answer.diff === 'string') return patch(answer.diff);
+   // Sur Mac, le composant donne les deux versions du fichier.
+   if ('after' in answer) return answer.binary ? null : diff(answer.before ?? '', answer.after ?? '');
           return typeof answer.new === 'string' ? diff('', answer.new) : null;
         },
       }));
@@ -123,7 +127,14 @@ const fsWorkPanel = ({ native, browse, el, button, diff, drawLines, edited, acti
     const head = el('div', 'fw-sum');
     const title = el('b', '', path);
     title.title = path;
-    head.append(iconButton('back', 'Retour aux fichiers', showFiles), title);
+    const copy = button('Copier le chemin', 'fw-small', async () => {
+      await navigator.clipboard.writeText(path).then(() => (copy.textContent = 'Copié'), () => {});
+    });
+    const reveal = button(MAC ? 'Finder' : 'Explorateur', 'fw-small', () =>
+      native('reveal', { path }).catch((e) => filesView.append(note(e.message, true))),
+    );
+    reveal.title = `Afficher dans ${MAC ? 'le Finder' : 'l\'Explorateur'}`;
+    head.append(iconButton('back', 'Retour aux fichiers', showFiles), title, copy, reveal);
     filesView.replaceChildren(head);
     try {
       const text = await native('read', { path });
@@ -186,8 +197,23 @@ const fsWorkPanel = ({ native, browse, el, button, diff, drawLines, edited, acti
         }
  at.files.push(path);
       }
-      filesView.replaceChildren(head, ...branch(root, 0));
-      if (paths.length >= 4000) filesView.append(note('Projet très grand : 4 000 fichiers affichés.'));
+      const tree = el('div');
+      const filter = el('input', 'fw-filter');
+      filter.placeholder = 'Filtrer les fichiers';
+      filter.setAttribute('aria-label', filter.placeholder);
+      filter.spellcheck = false;
+      const draw = () => {
+        const wanted = filter.value.trim().toLowerCase();
+        if (!wanted) return tree.replaceChildren(...branch(root, 0));
+ const found = paths.filter((p) => p.toLowerCase().includes(wanted));
+ tree.replaceChildren(...branch({ folders: new Map(), files: found.slice(0, 200) }, 0));
+ if (!found.length) tree.append(note('Aucun fichier.'));
+        if (found.length > 200) tree.append(note(`${found.length - 200} autres fichiers : précise le filtre.`));
+      };
+      filter.addEventListener('input', draw);
+      draw();
+      filesView.replaceChildren(head, filter, tree);
+      if (paths.length >= 4000) filesView.append(note('Projet très grand : tous les fichiers ne sont pas affichés.'));
     } catch (e) {
       filesView.replaceChildren(head, note(e.message, true));
     }
@@ -388,7 +414,7 @@ const fsWorkPanel = ({ native, browse, el, button, diff, drawLines, edited, acti
   const tools = el('div');
   tools.id = 'fw-tools';
   const toggles = {};
-  for (const name of ['changes', 'files', 'browse']) {
+  for (const name of Object.keys(NAMES).filter((n) => n !== 'actions')) {
     toggles[name] = iconButton(name, NAMES[name], () => (open && current === name ? hide() : show(name)));
   }
   toggles.terminal = iconButton('terminal', 'Terminal', () => setTerminal(!terminalOpen));
@@ -478,6 +504,8 @@ const fsWorkPanel = ({ native, browse, el, button, diff, drawLines, edited, acti
     #fw-panel .fw-code pre { max-height: none; margin: 0; overflow: visible; border-radius: 0; background: none;
       white-space: pre; overflow-wrap: normal; user-select: text; }
     #fw-panel .fw-code .fw-numbers { flex: none; text-align: right; color: var(--muted-foreground); user-select: none; }
+    .fw-filter { width: 100%; margin: 2px 0 6px; padding: 5px 10px; border: 0; border-radius: 7px; font-size: 13px;
+      color: var(--foreground); background: color-mix(in srgb, var(--foreground) 9%, transparent); }
     .fw-browse { display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
     .fw-address { display: flex; flex: none; gap: 2px; }
     .fw-address input { flex: 1; min-width: 0; margin-left: 4px; padding: 4px 10px; border: 0; border-radius: 7px;

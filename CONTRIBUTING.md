@@ -7,6 +7,9 @@
 | `loader/` | `msimg32.dll`, chargé par l'application au démarrage. Transmet les appels au vrai composant Windows, se branche sur WebView2 et dessine le verre. |
 | `glass/` | Partie affichée dans la page, écrite en Rust puis convertie en JavaScript, car la page interdit le WebAssembly. |
 | `setup/` | Installateur. |
+| `mac/` | Version macOS, avec les mêmes scripts de page que Windows. Compilation : `mac/build.sh`. |
+| `work-core/` | Fichiers, Git et annulation du mode Work sur macOS. |
+| `apps/` | Applis Linux, Android et iPhone : le site officiel, avec `effort.js` et `quote.js`. |
 | `tools/` | Conversion, contrôle de la conversion et signature. |
 
 ### Contrôle du PC

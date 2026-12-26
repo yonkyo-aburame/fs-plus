@@ -1,0 +1,19 @@
+[package]
+name = "fs-plus-linux"
+version = "0.3.0"
+description = "FS Plus pour Linux : le site FranceStudent IA avec des fonctions en plus"
+edition = "2021"
+license = "MIT"
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+tauri = "2"
+
+[profile.release]
+lto = true
+strip = true
+
+# Projet autonome.
+[workspace]
