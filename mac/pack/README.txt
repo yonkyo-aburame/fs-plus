@@ -4,7 +4,8 @@ FS Plus pour FranceStudent IA (macOS, alpha)
 FS Plus ajoute des fonctions a FranceStudent IA sur Mac :
   - Liquid Glass avec verre en direct (ce qui est derriere la fenetre est refracte)
   - le controle du PC par l'IA (souris, clavier, captures, clic par nom)
-  - le mode Work (ultra experimental) : agents, Changes, Files, Actions, Terminal et sessions
+  - le mode Work (alpha, pas fini) : agents, Changes, Files, Actions, Terminal et sessions
+  - le selecteur d'effort et le bouton Demander sur un passage surligne
   - le suivi des generations
   - l'epingle « Premier plan », le raccourci global Ctrl+Option+F
   - les boutons de fenetre et les mises a jour au choix
