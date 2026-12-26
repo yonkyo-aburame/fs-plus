@@ -22,7 +22,9 @@ retire quand tu veux.
 | | |
 |---|---|
 | 🫧 **Liquid Glass** | L'interface devient du verre et déforme en direct ce qui se trouve derrière. Six styles (Regular, Frosted, Dome, Clair, Océan, Discret), 11 réglages et une apparence automatique (suivre Windows ou la nuit). Sur Mac, le verre en direct réfracte aussi ce qui se trouve derrière la fenêtre ; sans l'autorisation d'enregistrement de l'écran, il utilise une photo du fond d'écran. |
-| 🖱️ **Contrôle du PC** | Demande à l'IA d'agir sur ton PC : elle voit l'écran, bouge la souris et tape au clavier. Elle peut cliquer par nom, attendre un élément, lire le texte d'une fenêtre ou ne voir qu'une seule fenêtre. Un bandeau avec **Arrêter** suit le travail, et une option demande ton accord avant chaque clic. Désactivé par défaut. Sur Mac, autorise FS Plus dans **Réglages Système > Confidentialité et sécurité** (Accessibilité et Enregistrement de l'écran). |
+| 🖱️ **Contrôle du PC** | Demande à l'IA d'agir sur ton PC : elle voit l'écran, bouge la souris et tape au clavier. Elle peut cliquer par nom, attendre un élément, lire le texte d'une fenêtre ou ne voir qu'une seule fenêtre. Un bandeau avec **Arrêter** suit le travail, la vitesse des gestes se règle (Windows), et une option demande ton accord avant chaque clic. Désactivé par défaut. Sur Mac, autorise FS Plus dans **Réglages Système > Confidentialité et sécurité** (Accessibilité et Enregistrement de l'écran). |
+| 🧠 **Effort de raisonnement** | Dans la zone de saisie, une pastille remplace le sélecteur de modèle : un curseur à six crans (Aucun à Très élevé), avec le choix du modèle juste à côté. |
+| 💬 **Demander** | Surligne un passage d'une réponse, puis clique sur **Demander** : il est cité dans la zone de saisie. Rien n'est envoyé avant que tu l'envoies. |
 | 🧪 **Mode Work (ultra expérimental)** | Un espace de travail intégré à l'application : agents (Plan, Build, Équipe, Codeur, Reviewer, Testeur), fichiers modifiés, fichiers du projet, actions de l'IA avec annulation, terminal et sessions. La barre supérieure et le panneau de droite prennent leur place sans rien recouvrir. Détails ci-dessous. |
 | ❄️ **Effet hiver** | Sur une nouvelle conversation, la neige tombe sur toute la fenêtre et une congère arrondie avec quatre bonshommes de neige se pose sur le bord du champ de saisie. C'est un petit bac à neige : cliquer un bonhomme le fait s'effondrer en morceaux et laisse un monticule ; on attrape la boule libre à la souris, on la lève, on la lâche (elle retombe et s'écrase) ou on la fait rouler sur la congère, où elle creuse un sillon, ramollit les monticules et grossit en renversant les bonhommes qu'elle percute. Cliquer la congère fait apparaître une nouvelle petite boule. Quand les quatre bonshommes sont tombés, la scène se reconstruit toute seule après un instant. Le calque laisse passer la souris partout ailleurs : l'accueil classique (logo, message, champ) et le reste de l'interface ne changent pas. Le flocon dans la barre du haut active ou coupe l'effet (gardé en mémoire). |
 | 🔗 **Styles à partager** | Ton réglage et ton thème tiennent dans un code : envoie-le, l'autre le colle. |
@@ -57,6 +59,14 @@ verre en direct) et **Accessibilité** (souris, clavier, Échap deux fois). L'an
 souris n'existe pas sur Mac : le bandeau **Arrêter** s'affiche en haut de la fenêtre. Pour désinstaller :
 supprime **FS Plus** et le dossier `~/Library/Application Support/FS Plus`.
 
+## Régler l'effort
+
+Clique sur la pastille du modèle, dans la zone de saisie, et déplace le curseur. Le bouton ↺ revient à **Moyen**.
+
+- **Modèles Claude :** l'effort est **simulé**. Une consigne est ajoutée à la fin de ton message, visible
+  dans la conversation (**Moyen** n'ajoute rien). Le choix reste sur ton PC.
+- **Autres modèles :** la pastille modifie le réglage d'effort GPT de ton compte France Student.
+
 ## Laisser l'IA contrôler le PC
 
 FS Plus suffit, il n'y a rien d'autre à installer.
@@ -67,8 +77,12 @@ FS Plus suffit, il n'y a rien d'autre à installer.
 3. Ouvre une nouvelle conversation avec un modèle **Claude ou GPT**, puis demande par exemple
    « Ouvre Paint et dessine une maison ».
 
-Un anneau bleu fin suit la souris et une pilule sombre « L'IA contrôle ton PC » (rappelant qu'Échap deux fois arrête tout) s'affiche en haut de l'écran pendant que l'IA travaille ; son bouton **Arrêter** coupe tout de suite le contrôle.
-**Échap deux fois de suite arrête tout.**
+Un anneau bleu fin suit la souris et une pilule sombre « L'IA contrôle ton PC » (rappelant qu'Échap deux fois arrête tout) s'affiche en haut de l'écran pendant que l'IA travaille.
+Sous Windows, le bouton **Arrêter**, ou **Échap deux fois de suite**, interrompt la tâche en cours : le contrôle
+reste activé et l'IA peut de nouveau agir après ton prochain message. Pour le désactiver, coupe l'interrupteur.
+Sur Mac, les deux coupent tout de suite le contrôle.
+
+Sous Windows, la **vitesse des gestes** (Lente, Normale, Rapide) se choisit dans **Paramètres > Contrôle du PC**.
 
 Dans **Paramètres > Contrôle du PC**, l'option « Demander avant chaque clic et chaque frappe » fait valider chaque action par l'IA dans une fenêtre du système. Sans elle, l'IA agit sans demander d'accord à chaque étape, même si l'application demande d'habitude de valider les commandes. Elle peut se tromper ou se laisser influencer par un texte affiché à l'écran.
 > Reste devant ton PC et ferme ce qui est privé : elle voit tout l'écran.
@@ -138,7 +152,9 @@ menu Démarrer, ou relance `FS-Plus-Setup.exe` : il propose de corriger l'ancien
 <summary><b>FS Plus voit-il mes conversations ?</b></summary><br>
 
 L'addon s'exécute dans la page de l'application, mais il n'enregistre pas tes conversations et ne les
-envoie nulle part ailleurs. Quand le contrôle du PC est allumé, il ajoute une courte consigne à ton
+envoie nulle part ailleurs. Pour le sélecteur d'effort, il garde en mémoire les en-têtes d'accès de
+l'application afin de lire la liste des modèles et de lire ou modifier ton réglage d'effort, uniquement
+auprès de France Student. Avec Claude, il ajoute la consigne d'effort à ton message. Quand le contrôle du PC est allumé, il ajoute une courte consigne à ton
 premier message, joint les captures à la conversation et utilise pour cela la session de l'application,
 seulement avec France Student. Le code est public pour que chacun puisse le vérifier.
 </details>
@@ -146,7 +162,8 @@ seulement avec France Student. Le code est public pour que chacun puisse le vér
 <details>
 <summary><b>Que fait-il sur Internet ?</b></summary><br>
 
-Il cherche si une nouvelle version existe, sur GitHub. Cette recherche se coupe dans
+Il lit la liste des modèles et ton réglage d'effort auprès de France Student, et l'enregistre quand tu le
+changes. Il cherche aussi si une nouvelle version existe, sur GitHub. Cette recherche se coupe dans
 **Paramètres > Apparence > FS Plus**. Si le contrôle du PC est allumé, il envoie aussi les captures
 demandées par l'IA à France Student.
 </details>
