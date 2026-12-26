@@ -1,0 +1,53 @@
+# Compile l'installateur de la branche Work, à télécharger dans l'onglet Actions.
+# Un tag `v…-work.…` le publie aussi en pré-version, si tous les tests passent.
+name: Compiler
+
+on:
+  push:
+    branches: ['test/**']
+    tags: ['v*-work.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests du mode Work
+        run: node --test tools/work.test.mjs
+      - name: Cible Rust
+        run: rustup target add wasm32-unknown-unknown
+      - name: Outil wasm-bindgen
+        run: cargo install wasm-bindgen-cli --version 0.2.100 --locked
+      - name: Compilation
+        run: .\build.ps1
+      - name: Tests Windows
+        run: cargo test --manifest-path loader/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with: { name: FS-Plus-Setup, path: dist/FS-Plus-Setup.exe, if-no-files-found: error }
+
+  publier:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: FS-Plus-Setup }
+      - name: Pré-version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp .github/release-work.md notes.md
+          printf '\nSHA-256 de `FS-Plus-Setup.exe` : `%s`\n' "$(sha256sum FS-Plus-Setup.exe | cut -d ' ' -f 1)" >> notes.md
+          gh release create "$GITHUB_REF_NAME" FS-Plus-Setup.exe --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --prerelease --title "FS Plus Work, pré-alpha (pas fini)" --notes-file notes.md
