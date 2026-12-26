@@ -58,7 +58,7 @@ fn main() {
     }
     let page = read(Path::new("../loader/src/page.js"))
         .replace("/*PC*/", &guard("pc", &read(Path::new("../loader/src/pc.js"))))
- .replace("/*EFFORT*/", &guard("effort", &read(Path::new("../loader/src/effort.js"))))
+        .replace("/*EFFORT*/", &guard("effort", &read(Path::new("../loader/src/effort.js"))))
         .replace("/*QUOTE*/", &guard("demander", &read(Path::new("../loader/src/quote.js"))))
         .replace("/*FOLLOW*/", &guard("suivi", &read(Path::new("../loader/src/follow.js"))))
         .replace("/*WORK*/", &guard("mode Work", &work))

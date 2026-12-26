@@ -30,19 +30,19 @@ fn html(french: bool) -> String {
         "Ask before every click and keystroke",
     );
     let speeds: String = [
- ("slow", t("Lente", "Slow")),
+        ("slow", t("Lente", "Slow")),
         ("normal", t("Normale", "Normal")),
- ("fast", t("Rapide", "Fast")),
+        ("fast", t("Rapide", "Fast")),
     ]
     .iter()
     .map(|(id, label)| {
- format!("<button type=\"button\" data-fs-speed=\"{id}\">{label}</button>")
+    format!("<button type=\"button\" data-fs-speed=\"{id}\">{label}</button>")
     })
     .collect();
     // La vitesse des gestes n'existe que sous Windows.
     let speed_row = if settings::mac() { String::new() } else { format!(
         "<div class=\"fs-line\"><span>{}</span><span role=\"group\">{speeds}</span></div>",
- t("Vitesse des gestes", "Gesture speed")
+            t("Vitesse des gestes", "Gesture speed")
     ) };
     let mac = settings::mac();
     let intro = if mac {
@@ -432,20 +432,20 @@ fn show(doc: &Document) {
     if let Ok(buttons) = buttons {
         let chosen = ["slow", "normal", "fast"][SPEED.get().min(2) as usize];
         for i in 0..buttons.length() {
-     let Some(button) = buttons.item(i).and_then(|b| b.dyn_into::<Element>().ok()) else {
-  continue;
-     };
-     let pressed = button.get_attribute("data-fs-speed").as_deref() == Some(chosen);
-     let class = if pressed {
-         "rounded-lg px-2.5 py-1.5 text-sm bg-accent text-accent-foreground font-medium"
-     } else {
-         "rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground"
-     };
-     if button.class_name() != class {
-         button.set_class_name(class);
-         let _ = button.set_attribute("aria-pressed", if pressed { "true" } else { "false" });
-     }
- }
+            let Some(button) = buttons.item(i).and_then(|b| b.dyn_into::<Element>().ok()) else {
+                continue;
+        };
+            let pressed = button.get_attribute("data-fs-speed").as_deref() == Some(chosen);
+            let class = if pressed {
+                "rounded-lg px-2.5 py-1.5 text-sm bg-accent text-accent-foreground font-medium"
+            } else {
+                "rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground"
+        };
+            if button.class_name() != class {
+                button.set_class_name(class);
+     let _ = button.set_attribute("aria-pressed", if pressed { "true" } else { "false" });
+}
+}
     }
     if let Some(line) = doc.get_element_by_id("fs-control-status") {
         let want = sentence(settings::french(doc));
@@ -463,7 +463,7 @@ pub fn start(doc: &Document) -> Result<(), JsValue> {
         let mut parts = value.split('|');
         STATUS.with(|s| *s.borrow_mut() = parts.next().unwrap_or_default().to_owned());
         CONFIRM.with(|c| c.set(parts.next() == Some("1")));
- SPEED.set(parts.next().and_then(|s| s.parse().ok()).unwrap_or(1));
+        SPEED.set(parts.next().and_then(|s| s.parse().ok()).unwrap_or(1));
         show(&page);
         crate::addon::refresh_diag(&page);
     });
@@ -498,9 +498,9 @@ pub fn start(doc: &Document) -> Result<(), JsValue> {
             }
             return;
         }
- if let Some(speed) = target.get_attribute("data-fs-speed") {
-     desktop::control(&speed);
- } else if target.id() == "fs-control-on" {
+        if let Some(speed) = target.get_attribute("data-fs-speed") {
+            desktop::control(&speed);
+        } else if target.id() == "fs-control-on" {
             desktop::control(if on() { "off" } else { "on" });
         } else if target.id() == "fs-control-confirm" {
             desktop::control(if confirm_on() { "noconfirm" } else { "confirm" });

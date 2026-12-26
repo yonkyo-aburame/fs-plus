@@ -106,7 +106,7 @@ fn speed_file() -> Option<std::path::PathBuf> {
 pub fn set_speed(speed: u8) {
     SPEED.store(speed.min(2), SeqCst);
     if let Some(file) = speed_file() {
- let _ = std::fs::write(file, speed.min(2).to_string());
+        let _ = std::fs::write(file, speed.min(2).to_string());
     }
     crate::window::control_changed();
 }
