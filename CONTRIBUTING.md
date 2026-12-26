@@ -17,6 +17,17 @@ L'IA lance `fsplus …` avec `run_command`, un outil de l'application. `loader/s
 commande et la transmet à `loader/src/control/`, qui agit puis capture l'écran. La page envoie la capture
 dans les fichiers du compte et la joint au résultat. Aucun port n'est ouvert.
 
+Sous Windows, `click "nom"` passe d'abord par UI Automation (`elements.rs`), sans bouger la souris, puis
+par un vrai clic si l'élément ne le permet pas. Les clics par position, droits ou doubles utilisent toujours
+la souris. La ligne `fsplus quiet` remplace la capture finale par un résumé, sauf en cas d'échec.
+Tests : `cargo test --manifest-path loader/Cargo.toml control`. L'essai sur une vraie fenêtre, qui
+s'affiche un instant, se lance avec `cargo test --manifest-path loader/Cargo.toml real_window -- --ignored`.
+
+### Effort et Demander
+
+`loader/src/effort.js` (sélecteur d'effort) et `loader/src/quote.js` (bouton Demander) sont assemblés dans
+`page.js` par les deux `build.rs`, chacun isolé par un `try/catch`.
+
 ### Mode Work (ultra expérimental)
 
 Le mode Work est ultra expérimental : son interface est récente et peut encore casser. Le reste de

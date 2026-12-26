@@ -9,6 +9,15 @@ use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
 
 const STEP: Duration = Duration::from_millis(8);
+/// Attente après chaque caractère, en millisecondes (lente, normale, rapide). Pas moins de 20 :
+/// envoyés plus vite, des caractères peuvent être perdus ou répétés par l'application.
+const LETTER: [u64; 3] = [35, 25, 20];
+/// Maintien minimal d'une touche entre l'appui et le relâchement, en millisecondes.
+/// Envoyer les deux dans le même appel SendInput peut perdre ou répéter des lettres.
+const HOLD: Duration = Duration::from_millis(5);
+/// Pause après un retour à la ligne ou une tabulation, le temps que l'éditeur suive.
+const NEWLINE: Duration = Duration::from_millis(80);
+const TAB: Duration = Duration::from_millis(40);
 const TERMINALS: [&str; 12] = [
     "windowsterminal",
     "openconsole",
@@ -25,12 +34,12 @@ const TERMINALS: [&str; 12] = [
 ];
 
 /// Fenêtres où l'IA n'écrit ni ne clique.
-fn check(window: HWND) -> Outcome<()> {
+pub fn check(window: HWND) -> Outcome<()> {
     let root = unsafe { GetAncestor(window, GA_ROOT) };
     if root == crate::window::handle() {
         return Err(
             "This is the France Student app itself, which you must not control. \
-      Open or focus the window you need with open_app or focus_window."
+      Open or focus the window you need with fsplus open or fsplus focus."
                 .into(),
         );
     }
@@ -94,7 +103,12 @@ pub fn glide(to: POINT) -> Outcome<()> {
     let mut from = POINT::default();
     unsafe { GetCursorPos(&mut from) }.map_err(|e| format!("The mouse is not available ({e})."))?;
     let distance = ((to.x - from.x) as f64).hypot((to.y - from.y) as f64);
-    let steps = (distance / 22.0).clamp(1.0, 45.0) as i32;
+    // Vitesse rapide : la souris saute directement sur la cible.
+    let steps = if super::speed() == 2 {
+        1
+    } else {
+        (distance / 22.0).clamp(1.0, 45.0) as i32
+    };
     for i in 1..=steps {
         allowed()?;
         let t = i as f64 / steps as f64;
@@ -204,10 +218,12 @@ fn stroke(code: VIRTUAL_KEY, up: bool) -> INPUT {
 
 pub fn write(text: &str) -> Outcome<()> {
     active()?;
-    if text.chars().count() > 5000 {
-        return Err("Type at most 5000 characters at a time.".into());
+    // Environ 50 à 60 secondes maximum à vitesse normale/rapide.
+    if text.chars().count() > 2000 {
+        return Err("Type at most 2000 characters at a time: split the text.".into());
     }
     let window = unsafe { GetForegroundWindow() };
+    let pause = Duration::from_millis(LETTER[super::speed() as usize]);
     for (i, c) in text.replace("\r\n", "\n").chars().enumerate() {
         allowed()?;
         if unsafe { GetForegroundWindow() } != window {
@@ -222,16 +238,20 @@ pub fn write(text: &str) -> Outcome<()> {
             _ => None,
         };
         if let Some(code) = special {
-            send(&[stroke(code, false), stroke(code, true)])?;
+            let pressed = send(&[stroke(code, false)]);
+            std::thread::sleep(HOLD);
+            send(&[stroke(code, true)])?;
+            pressed?;
+            std::thread::sleep(if code == VK_RETURN { NEWLINE } else { TAB }.max(pause));
         } else {
             for unit in c.encode_utf16(&mut [0; 2]) {
-                send(&[
-                    key(0, *unit, KEYEVENTF_UNICODE),
-                    key(0, *unit, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP),
-                ])?;
+                let pressed = send(&[key(0, *unit, KEYEVENTF_UNICODE)]);
+                std::thread::sleep(HOLD);
+                send(&[key(0, *unit, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP)])?;
+                pressed?;
             }
+            std::thread::sleep(pause);
         }
-        super::pause_between(STEP.as_millis() as u64);
     }
     Ok(())
 }
@@ -296,7 +316,7 @@ pub fn press(combination: &str, times: i32) -> Outcome<()> {
     let list = codes(combination)?;
     let windows = list.contains(&VK_LWIN);
     if windows && [VK_R, VK_X].iter().any(|k| list.contains(k)) {
-        return Err("The Run box is off limits. Use open_app.".into());
+        return Err("The Run box is off limits. Use fsplus open.".into());
     }
     // Un raccourci de Windows ou de changement de fenêtre ne vise pas la fenêtre active.
     let system = windows || list.starts_with(&[VK_MENU, VK_TAB]);

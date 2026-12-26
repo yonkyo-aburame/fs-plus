@@ -24,10 +24,12 @@ use windows::Win32::UI::WindowsAndMessaging::*;
 const MAX_SIDE: f64 = 1366.0;
 
 /// Écran montré par la dernière capture. Les coordonnées de l'IA sont celles de cette image.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub struct View {
     area: RECT,
     scale: f64,
+    /// Fenêtre capturée seule, ou 0 pour un écran entier.
+    window: isize,
 }
 
 static VIEW: Mutex<Option<View>> = Mutex::new(None);
@@ -38,6 +40,7 @@ impl View {
         Self {
             area,
             scale: (MAX_SIDE / side).min(1.0),
+            window: 0,
         }
     }
 
@@ -64,6 +67,27 @@ impl View {
             x: place(x, self.area.left, self.area.right),
             y: place(y, self.area.top, self.area.bottom),
         })
+    }
+
+    /// Après la capture d'une seule fenêtre, le point doit encore être sur elle : une autre peut
+    /// la recouvrir sans que l'image le montre.
+    pub fn reach(&self, p: POINT) -> Outcome<()> {
+        if self.window == 0 {
+            return Ok(());
+        }
+        let window = HWND(self.window as *mut c_void);
+        if window_rect(window).ok() != Some(self.area) {
+            return Err("The captured window moved or closed: use a new screenshot.".into());
+        }
+        let on_it = unsafe {
+            let under = WindowFromPoint(p);
+            GetAncestor(under, GA_ROOT) == window || GetAncestor(under, GA_ROOTOWNER) == window
+        };
+        if on_it {
+            Ok(())
+        } else {
+            Err("Another window covers this point of the captured window. Bring it to the front with fsplus focus, then use a new screenshot.".into())
+        }
     }
 
     /// Point de l'écran vers point de l'image, s'il y est.
@@ -99,8 +123,20 @@ pub fn screens() -> Vec<RECT> {
     list
 }
 
-/// Choisit l'écran à montrer : celui demandé, sinon celui de la fenêtre active.
+/// Choisit l'écran à montrer et en fait le repère des coordonnées suivantes.
 pub fn aim(screen: Option<usize>) -> Outcome<View> {
+    let view = look(screen)?;
+    keep(view);
+    Ok(view)
+}
+
+/// Les coordonnées suivantes sont celles de cette vue.
+fn keep(view: View) {
+    *VIEW.lock().unwrap_or_else(|e| e.into_inner()) = Some(view);
+}
+
+/// Écran demandé, sinon celui de la fenêtre active, sans changer le repère.
+pub fn look(screen: Option<usize>) -> Outcome<View> {
     let list = screens();
     let area = match screen {
         Some(n) => *list
@@ -118,9 +154,7 @@ pub fn aim(screen: Option<usize>) -> Outcome<View> {
             info.rcMonitor
         },
     };
-    let view = View::new(area);
-    *VIEW.lock().unwrap_or_else(|e| e.into_inner()) = Some(view);
-    Ok(view)
+    Ok(View::new(area))
 }
 
 /// Capture JPEG de l'écran choisi.
@@ -324,9 +358,7 @@ pub fn window_picture(needle: &str) -> Outcome<(Vec<u8>, String)> {
         let names: Vec<String> = list
             .iter()
             .take(12)
-            .map(|(_, title)| {
-                format!("\"{}\"", title.chars().take(60).collect::<String>())
-            })
+            .map(|(_, title)| format!("\"{}\"", title.chars().take(60).collect::<String>()))
             .collect();
         let names = if names.is_empty() {
             "(none)".to_owned()
@@ -348,10 +380,13 @@ pub fn window_picture(needle: &str) -> Outcome<(Vec<u8>, String)> {
         _ => unsafe { pixels(&area) }
             .map_err(|e| format!("The window \"{name}\" cannot be captured now ({e})."))?,
     };
-    let view = View::new(area);
-    *VIEW.lock().unwrap_or_else(|e| e.into_inner()) = Some(view);
-    let picture = unsafe { encode(&view, &pixels) }
-        .map_err(|e| format!("Screenshot failed ({e})."))?;
+    let view = View {
+        window: window.0 as isize,
+        ..View::new(area)
+    };
+    keep(view);
+    let picture =
+        unsafe { encode(&view, &pixels) }.map_err(|e| format!("Screenshot failed ({e})."))?;
     Ok((picture, name))
 }
 
