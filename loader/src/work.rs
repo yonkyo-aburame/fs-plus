@@ -11,8 +11,10 @@ use std::process::Command;
 use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
 use std::sync::Mutex;
 use std::{env, fs};
+use windows::core::w;
 use windows::Win32::Foundation::CloseHandle;
 use windows::Win32::System::Diagnostics::ToolHelp::*;
+use windows::Win32::UI::WindowsAndMessaging::*;
 
 #[cfg(test)]
 #[path = "work_test.rs"]
@@ -79,7 +81,10 @@ fn perform(request: &Value) -> Outcome<Value> {
         "read" => read(text("path")),
         "changes" => changes(),
         "diff" => diff(text("path")),
-        "term_start" => crate::terminal::start(&workspace()?).map(|_| Value::Null),
+        "term_start" => {
+            consent()?;
+     crate::terminal::start(&workspace()?).map(|_| Value::Null)
+        }
         "term_write" => crate::terminal::write(text("text")).map(|_| Value::Null),
         "term_stop" => {
             crate::terminal::stop();
@@ -87,6 +92,29 @@ fn perform(request: &Value) -> Outcome<Value> {
         }
         "interrupt" => Ok(json!(interrupt())),
         _ => Err("Demande inconnue.".into()),
+    }
+}
+
+/// Le terminal exécute toute commande reçue de la page. L'accord se donne dans une fenêtre
+/// Windows, qu'un script de la page ne peut pas valider, une fois par ouverture de l'application.
+fn consent() -> Outcome<()> {
+    static ALLOWED: Mutex<bool> = Mutex::new(false);
+    let mut allowed = ALLOWED.lock().map_err(|e| e.to_string())?;
+    if !*allowed {
+        let answer = unsafe {
+     MessageBoxW(
+  Some(crate::window::handle()),
+         w!("Ouvrir le terminal du mode Work ?\n\nIl peut lancer n'importe quelle commande sur ce PC."),
+  w!("FS Plus"),
+  MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2,
+     )
+        };
+        *allowed = answer == IDYES;
+    }
+    if *allowed {
+        Ok(())
+    } else {
+        Err("Terminal refusé.".into())
     }
 }
 

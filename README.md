@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b><a href="https://github.com/extraopaa/fs-plus/releases/download/v0.3.0-alpha.5/FS-Plus-Setup.exe">⬇️ Télécharger la version officielle (sans Work)</a></b>
+  <b><a href="https://github.com/extraopaa/fs-plus/releases/download/v0.3.0-alpha.5/FS-Plus-Setup.exe">⬇️ Télécharger FS-Plus-Setup.exe</a></b>
   &nbsp;·&nbsp; <a href="../../releases">Nouveautés</a>
   &nbsp;·&nbsp; <a href="../../issues/new/choose">Signaler un problème</a>
 </p>
@@ -15,16 +15,14 @@ PC. Il ne modifie pas le fichier de l'application, ne contient pas son code et s
 > **Version alpha.** Des bugs sont possibles et tout peut encore changer. Projet indépendant, testé
 > avec FranceStudent IA 0.3.2 sur Windows 11.
 
-> [!IMPORTANT]
-> **Ce dépôt est un fork** de [extraopaa/fs-plus](https://github.com/extraopaa/fs-plus), qui a créé FS Plus.
-> Il y ajoute le mode **Work**, encore en **alpha et pas fini**. Il part de la version 0.3.0-alpha.5.
-
 ## Ce qu'il ajoute
 
 | | |
 |---|---|
 | 🫧 **Liquid Glass** | L'interface devient du verre et déforme en direct ce qui se trouve derrière. Six styles (Regular, Frosted, Dome, Clair, Océan, Discret), 11 réglages et une apparence automatique (suivre Windows ou la nuit). |
-| 🖱️ **Contrôle du PC** | Demande à l'IA d'agir sur ton PC : elle voit l'écran, bouge la souris et tape au clavier. Elle peut cliquer par nom, attendre un élément, lire le texte d'une fenêtre ou ne voir qu'une seule fenêtre. Un bandeau avec **Arrêter** suit le travail, et une option demande ton accord avant chaque clic. Désactivé par défaut. |
+| 🖱️ **Contrôle du PC** | Demande à l'IA d'agir sur ton PC : elle voit l'écran, bouge la souris et tape au clavier. Elle peut cliquer par nom, attendre un élément, lire le texte d'une fenêtre ou ne voir qu'une seule fenêtre. Un bandeau avec **Arrêter** suit le travail, la vitesse des gestes se règle, et une option demande ton accord avant chaque clic. Désactivé par défaut. |
+| 🧠 **Effort de raisonnement** | Dans la zone de saisie, une pastille remplace le sélecteur de modèle : un curseur à six crans (Aucun à Très élevé), avec le choix du modèle juste à côté. |
+| 💬 **Demander** | Surligne un passage d'une réponse, puis clique sur **Demander** : il est cité dans la zone de saisie. Rien n'est envoyé avant que tu l'envoies. |
 | 🛠️ **Work** *(alpha, pas fini)* | Un espace pour travailler sur un projet avec l'IA : agents, fichiers, changements, navigateur et terminal. [Voir le détail](#mode-work-alpha). |
 | 🔗 **Styles à partager** | Ton réglage et ton thème tiennent dans un code : envoie-le, l'autre le colle. |
 | 📌 **Premier plan** | Une épingle garde l'application au-dessus des autres fenêtres. |
@@ -41,19 +39,25 @@ Les réglages sont dans **Paramètres > Apparence**.
 
 **Désinstaller ou réinstaller :** relance `FS-Plus-Setup.exe`.
 
-**Essayer cette version avec Work :** prends la dernière [pré-version](https://github.com/yonkyo-aburame/fs-plus/releases)
-et lis ses avertissements. Pour la toute dernière compilation, connecte-toi à GitHub, ouvre
-[Actions](https://github.com/yonkyo-aburame/fs-plus/actions), télécharge **FS-Plus-Setup** tout en bas,
-puis lance l'installateur. Une mise à jour officielle de FS Plus remplace cette version et retire Work.
+## Régler l'effort
+
+Clique sur la pastille du modèle, dans la zone de saisie, et déplace le curseur. Le bouton ↺ revient à **Moyen**.
+
+- **Modèles Claude :** l'effort est **simulé**. Une consigne est ajoutée à la fin de ton message, visible dans la conversation (**Moyen** n'ajoute rien). Le choix reste sur ton PC.
+- **Autres modèles :** la pastille modifie le réglage d'effort GPT de ton compte France Student.
 
 ## Mode Work (alpha)
+
+Work, le sélecteur d'effort et **Demander** sont dans la [pré-version 0.3.0-alpha.6](https://github.com/Tiplot/fs-plus/releases/tag/v0.3.0-alpha.6), à installer à la main : le bouton de téléchargement mène encore à la 0.3.0-alpha.5.
 
 > [!WARNING]
 > **Pas fini.** Des parties peuvent ne pas marcher. Travaille sur un projet sauvegardé, et relis ce que l'IA change.
 
 Choisis **Work** en haut de la fenêtre, puis ton dossier de projet. C'est toujours toi qui envoies les messages.
 
-### Ce que ce fork ajoute
+Mode apporté par [yonkyo-aburame](https://github.com/yonkyo-aburame/fs-plus).
+
+### Ce que Work ajoute
 
 | | |
 |---|---|
@@ -86,8 +90,10 @@ FS Plus suffit, il n'y a rien d'autre à installer.
 3. Ouvre une nouvelle conversation avec un modèle **Claude ou GPT**, puis demande par exemple
    « Ouvre Paint et dessine une maison ».
 
-Un anneau bleu suit la souris et un bandeau « L'IA contrôle ton PC » s'affiche en haut de l'écran pendant que l'IA travaille ; son bouton **Arrêter** coupe tout de suite le contrôle.
-**Échap deux fois de suite arrête tout.**
+Pendant que l'IA travaille, la souris de Windows est remplacée par un curseur noir bordé de blanc et un bandeau « L'IA contrôle ton PC » s'affiche en haut de l'écran.
+Le bouton **Arrêter**, ou **Échap deux fois de suite**, interrompt la tâche en cours. Le contrôle reste activé et l'IA pourra de nouveau agir après ton prochain message. Pour le désactiver, coupe l'interrupteur.
+
+La **vitesse des gestes** (Lente, Normale, Rapide) se choisit dans **Paramètres > Contrôle du PC**.
 
 Dans **Paramètres > Contrôle du PC**, l'option « Demander avant chaque clic et chaque frappe » fait valider chaque action par l'IA dans une fenêtre Windows. Sans elle, l'IA agit sans demander d'accord à chaque étape, même si l'application demande d'habitude de valider les commandes. Elle peut se tromper ou se laisser influencer par un texte affiché à l'écran.
 > Reste devant ton PC et ferme ce qui est privé : elle voit tout l'écran.
@@ -124,7 +130,9 @@ menu Démarrer, ou relance `FS-Plus-Setup.exe` : il propose de corriger l'ancien
 <summary><b>FS Plus voit-il mes conversations ?</b></summary><br>
 
 L'addon s'exécute dans la page de l'application, mais il n'enregistre pas tes conversations et ne les
-envoie nulle part ailleurs. Quand le contrôle du PC est allumé, il ajoute une courte consigne à ton
+envoie nulle part ailleurs. Pour le sélecteur d'effort, il garde en mémoire les en-têtes d'accès de
+l'application afin de lire la liste des modèles et de lire ou modifier ton réglage d'effort, uniquement
+auprès de France Student. Avec Claude, il ajoute la consigne d'effort à ton message. Quand le contrôle du PC est allumé, il ajoute une courte consigne à ton
 premier message, joint les captures à la conversation et utilise pour cela la session de l'application,
 seulement avec France Student. Le code est public pour que chacun puisse le vérifier.
 </details>
@@ -132,7 +140,8 @@ seulement avec France Student. Le code est public pour que chacun puisse le vér
 <details>
 <summary><b>Que fait-il sur Internet ?</b></summary><br>
 
-Il cherche si une nouvelle version existe, sur GitHub. Cette recherche se coupe dans
+Il lit la liste des modèles et ton réglage d'effort auprès de France Student, et l'enregistre quand tu le changes.
+Il cherche aussi si une nouvelle version existe, sur GitHub. Cette recherche se coupe dans
 **Paramètres > Apparence > FS Plus**. Si le contrôle du PC est allumé, il envoie aussi les captures
 demandées par l'IA à France Student.
 </details>

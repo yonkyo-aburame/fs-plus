@@ -9,6 +9,8 @@ fn main() {
     println!("cargo:rerun-if-changed={}", module.display());
     println!("cargo:rerun-if-changed=src/page.js");
     println!("cargo:rerun-if-changed=src/pc.js");
+    println!("cargo:rerun-if-changed=src/effort.js");
+    println!("cargo:rerun-if-changed=src/quote.js");
     println!("cargo:rerun-if-changed=src/work.js");
     println!("cargo:rerun-if-changed=src/panel.js");
     let read = |path: &Path| {
@@ -16,6 +18,8 @@ fn main() {
     };
     let page = read(Path::new("src/page.js"))
         .replace("/*PC*/", &read(Path::new("src/pc.js")))
+        .replace("/*EFFORT*/", &read(Path::new("src/effort.js")))
+        .replace("/*QUOTE*/", &read(Path::new("src/quote.js")))
         .replace("/*PANEL*/", &read(Path::new("src/panel.js")))
         .replace("/*WORK*/", &read(Path::new("src/work.js")))
         .replace("/*MODULE*/", &read(&module))

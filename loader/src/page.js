@@ -3,6 +3,8 @@
   if (window.top !== window || !window.chrome?.webview || window.__fsPlus) return;
   window.__fsPlus = true;
   /*PC*/
+  /*EFFORT*/
+  /*QUOTE*/
   /*PANEL*/
   /*WORK*/
   /*MODULE*/

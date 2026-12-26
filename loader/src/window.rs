@@ -235,8 +235,12 @@ unsafe fn receive(window: HWND, name: &str, value: &str) {
         "control" => match value {
             "on" => crate::control::ask(window),
             "off" => crate::control::stop("off"),
+     "resume" => crate::control::resume(),
             "confirm" => crate::control::set_confirm(true),
             "noconfirm" => crate::control::set_confirm(false),
+     "slow" => crate::control::set_speed(0),
+     "normal" => crate::control::set_speed(1),
+     "fast" => crate::control::set_speed(2),
             _ => control_changed(),
         },
         "report" => crate::log::line(&value.chars().take(400).collect::<String>()),
@@ -308,6 +312,10 @@ unsafe extern "system" fn proc(
             (*(lparam.0 as *mut NCCALCSIZE_PARAMS)).rgrc[0].top = top + hidden;
             result
         }
+        WM_DESTROY => {
+     crate::control::close();
+            DefSubclassProc(hwnd, message, wparam, lparam)
+        }
         // Windows éteint le verre en arrière-plan : on garde le cadre actif.
         WM_NCACTIVATE => DefSubclassProc(hwnd, message, WPARAM(1), lparam),
         WM_WINDOWPOSCHANGED => {
@@ -336,9 +344,9 @@ unsafe extern "system" fn proc(
         }
         _ if message == control_message() => {
             let state = format!(
-                "{}|{}",
+                "{}|{}|{}",
                 crate::control::status(),
-                crate::control::confirm_on() as u8
+                crate::control::confirm_on() as u8, crate::control::speed()
             );
             send("control", &state);
             LRESULT(0)

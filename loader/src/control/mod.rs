@@ -11,6 +11,7 @@ mod elements;
 mod input;
 mod ring;
 
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering::SeqCst};
 use std::sync::{Mutex, Once};
 use windows::core::w;
 use windows::Win32::Foundation::HWND;
@@ -36,9 +37,29 @@ fn set(status: &'static str) {
     crate::window::control_changed();
 }
 
+/// Tâche arrêtée par la personne, jusqu'à son prochain message. Le contrôle reste activé.
+static PAUSED: AtomicBool = AtomicBool::new(false);
+
+const INTERRUPTED: &str = "The user pressed Stop: end this task now. Do not retry and do not \
+    control the PC in another way. PC control stays on and works again after their next message.";
+
+/// Bouton Arrêter ou Échap deux fois : interrompt la tâche sans désactiver le contrôle.
+fn pause() {
+    PAUSED.store(true, SeqCst);
+    ring::rest();
+    crate::log::line("tâche du contrôle du PC interrompue");
+}
+
+/// Nouveau message de la personne : l'IA peut de nouveau agir.
+pub fn resume() {
+    PAUSED.store(false, SeqCst);
+}
+
 /// L'IA a le droit d'agir.
 fn allowed() -> Outcome<()> {
-    if status() == "ready" {
+    if PAUSED.load(SeqCst) {
+        Err(INTERRUPTED.into())
+    } else if status() == "ready" {
         Ok(())
     } else {
         Err(STOPPED.into())
@@ -52,6 +73,13 @@ fn marker() -> Option<std::path::PathBuf> {
 
 /// La page est prête : reprend si l'interrupteur était allumé.
 pub fn begin() {
+    if let Some(speed) = speed_file().and_then(|f| std::fs::read_to_string(f).ok()) {
+        SPEED.store(speed.trim().parse().unwrap_or(1).min(2), SeqCst);
+    }
+    // Rend la souris si l'application s'est fermée brutalement pendant qu'elle était masquée.
+    if !ring::active() {
+        ring::restore_mouse();
+    }
     if status() == "off" && marker().is_some_and(|f| f.exists()) {
         start();
     }
@@ -62,8 +90,40 @@ fn start() {
     RING.call_once(ring::start);
     static BANNER: Once = Once::new();
     BANNER.call_once(banner::start);
+    resume();
     crate::log::line("contrôle du PC prêt");
     set("ready");
+}
+
+/// Vitesse des gestes : 0 lente, 1 normale, 2 rapide.
+static SPEED: AtomicU8 = AtomicU8::new(1);
+
+pub fn speed() -> u8 {
+    SPEED.load(SeqCst)
+}
+
+fn speed_file() -> Option<std::path::PathBuf> {
+    Some(crate::log::dir()?.join("control-speed"))
+}
+
+/// Choisie dans les réglages, gardée d'un lancement à l'autre.
+pub fn set_speed(speed: u8) {
+    SPEED.store(speed.min(2), SeqCst);
+    if let Some(file) = speed_file() {
+ let _ = std::fs::write(file, speed.min(2).to_string());
+    }
+    crate::window::control_changed();
+}
+
+/// Attente entre deux gestes, allongée ou raccourcie selon la vitesse.
+fn pause_between(millis: u64) {
+    let percent = [250, 100, 35][speed() as usize];
+    std::thread::sleep(std::time::Duration::from_micros(millis * percent * 10));
+}
+
+/// L'application se ferme : la souris de Windows est rendue.
+pub fn close() {
+    ring::restore_mouse();
 }
 
 /// Fichier présent tant que la personne veut confirmer chaque geste.
@@ -120,7 +180,7 @@ pub fn ask(window: HWND) {
       un œil sur l'écran et ferme ce qui est privé.\n\n\
       Les captures sont envoyées à France Student et au fournisseur du modèle. Elles sont \
       prévues pour s'effacer de tes fichiers après un jour.\n\n\
-      Pour tout arrêter : touche Échap deux fois de suite, ou l'interrupteur.");
+      Pour arrêter une tâche : touche Échap deux fois de suite. Pour désactiver : l'interrupteur.");
         let style = MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2 | MB_SETFOREGROUND;
         let owner = HWND(window as *mut _);
         let yes = unsafe { MessageBoxW(Some(owner), text, w!("FS Plus"), style) } == IDYES;
