@@ -17,6 +17,8 @@ thread_local! {
     static STATUS: RefCell<String> = RefCell::new("off".into());
     /// Demander l'accord avant chaque clic ou frappe.
     static CONFIRM: Cell<bool> = const { Cell::new(false) };
+    /// Vitesse des gestes : 0 lente, 1 normale, 2 rapide.
+    static SPEED: Cell<u8> = const { Cell::new(1) };
     /// L'onglet Contrôle du PC est choisi.
     static ACTIVE: Cell<bool> = const { Cell::new(false) };
 }
@@ -27,6 +29,21 @@ fn html(french: bool) -> String {
         "Demander avant chaque clic et chaque frappe",
         "Ask before every click and keystroke",
     );
+    let speeds: String = [
+ ("slow", t("Lente", "Slow")),
+        ("normal", t("Normale", "Normal")),
+ ("fast", t("Rapide", "Fast")),
+    ]
+    .iter()
+    .map(|(id, label)| {
+ format!("<button type=\"button\" data-fs-speed=\"{id}\">{label}</button>")
+    })
+    .collect();
+    // La vitesse des gestes n'existe que sous Windows.
+    let speed_row = if settings::mac() { String::new() } else { format!(
+        "<div class=\"fs-line\"><span>{}</span><span role=\"group\">{speeds}</span></div>",
+ t("Vitesse des gestes", "Gesture speed")
+    ) };
     let mac = settings::mac();
     let intro = if mac {
         t(
@@ -57,11 +74,12 @@ fn html(french: bool) -> String {
   <button type=\"button\" role=\"switch\" class=\"lg-switch\" id=\"fs-control-on\" aria-label=\"{0}\"></button></div>\
   <div class=\"fs-line\"><span id=\"fs-control-status\" role=\"status\"></span></div>\
   <div class=\"fs-line\"><span>{2}<br><small class=\"text-muted-foreground\">{3}</small></span>\
-  <button type=\"button\" role=\"switch\" class=\"lg-switch\" id=\"fs-control-confirm\" aria-label=\"{2}\"></button></div>",
+  <button type=\"button\" role=\"switch\" class=\"lg-switch\" id=\"fs-control-confirm\" aria-label=\"{2}\"></button></div>{4}",
         t("Contrôle du PC", "PC control"),
         intro,
         confirm,
         confirm_hint,
+        speed_row,
     )
 }
 
@@ -410,6 +428,25 @@ fn show(doc: &Document) {
             let _ = switch.set_attribute("aria-checked", want);
         }
     }
+    let buttons = doc.query_selector_all("[data-fs-speed]");
+    if let Ok(buttons) = buttons {
+        let chosen = ["slow", "normal", "fast"][SPEED.get().min(2) as usize];
+        for i in 0..buttons.length() {
+     let Some(button) = buttons.item(i).and_then(|b| b.dyn_into::<Element>().ok()) else {
+  continue;
+     };
+     let pressed = button.get_attribute("data-fs-speed").as_deref() == Some(chosen);
+     let class = if pressed {
+         "rounded-lg px-2.5 py-1.5 text-sm bg-accent text-accent-foreground font-medium"
+     } else {
+         "rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground"
+     };
+     if button.class_name() != class {
+         button.set_class_name(class);
+         let _ = button.set_attribute("aria-pressed", if pressed { "true" } else { "false" });
+     }
+ }
+    }
     if let Some(line) = doc.get_element_by_id("fs-control-status") {
         let want = sentence(settings::french(doc));
         if line.text_content().as_deref() != Some(want) {
@@ -423,9 +460,10 @@ pub fn start(doc: &Document) -> Result<(), JsValue> {
     let page = doc.clone();
     desktop::on_control(move |value| {
         // `<état>|<confirmation>` : l'ancien format sans `|` reste accepté.
-        let (status, confirm) = value.split_once('|').unwrap_or((value, ""));
-        STATUS.with(|s| *s.borrow_mut() = status.to_owned());
-        CONFIRM.with(|c| c.set(confirm == "1"));
+        let mut parts = value.split('|');
+        STATUS.with(|s| *s.borrow_mut() = parts.next().unwrap_or_default().to_owned());
+        CONFIRM.with(|c| c.set(parts.next() == Some("1")));
+ SPEED.set(parts.next().and_then(|s| s.parse().ok()).unwrap_or(1));
         show(&page);
         crate::addon::refresh_diag(&page);
     });
@@ -460,7 +498,9 @@ pub fn start(doc: &Document) -> Result<(), JsValue> {
             }
             return;
         }
-        if target.id() == "fs-control-on" {
+ if let Some(speed) = target.get_attribute("data-fs-speed") {
+     desktop::control(&speed);
+ } else if target.id() == "fs-control-on" {
             desktop::control(if on() { "off" } else { "on" });
         } else if target.id() == "fs-control-confirm" {
             desktop::control(if confirm_on() { "noconfirm" } else { "confirm" });

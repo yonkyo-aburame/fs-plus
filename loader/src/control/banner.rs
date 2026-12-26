@@ -1,7 +1,7 @@
 //! Bandeau « L'IA contrôle ton PC » avec un bouton Arrêter, pendant que l'IA agit.
 //! Petite pilule sombre dessinée en douceur (coins arrondis, ombre, texte lissé) au-dessus des
 //! fenêtres, sans voler le focus, invisible dans les captures envoyées à l'IA.
-//! Un clic sur Arrêter coupe le contrôle du PC tout de suite.
+//! Un clic sur Arrêter interrompt la tâche en cours, sans désactiver le contrôle du PC.
 
 use std::cell::RefCell;
 use std::time::Duration;
@@ -737,7 +737,7 @@ unsafe extern "system" fn proc(
             redraw();
             if clicked {
                 // Arrêt immédiat ; le bandeau se cache au tour suivant.
-                super::stop("stopped");
+                super::pause();
                 let _ = ShowWindow(window, SW_HIDE);
             }
             LRESULT(0)

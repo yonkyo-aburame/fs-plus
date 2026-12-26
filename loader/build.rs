@@ -36,6 +36,8 @@ fn main() {
     println!("cargo:rerun-if-changed={}", module.display());
     println!("cargo:rerun-if-changed=../loader/src/page.js");
     println!("cargo:rerun-if-changed=../loader/src/pc.js");
+    println!("cargo:rerun-if-changed=../loader/src/effort.js");
+    println!("cargo:rerun-if-changed=../loader/src/quote.js");
     println!("cargo:rerun-if-changed=../loader/src/follow.js");
     println!("cargo:rerun-if-changed=src/shim.js");
     println!("cargo:rerun-if-changed=src/work/work.css");
@@ -59,6 +61,8 @@ fn main() {
     }
     let page = read(Path::new("../loader/src/page.js"))
         .replace("/*PC*/", &guard("pc", &read(Path::new("../loader/src/pc.js"))))
+ .replace("/*EFFORT*/", &guard("effort", &read(Path::new("../loader/src/effort.js"))))
+        .replace("/*QUOTE*/", &guard("demander", &read(Path::new("../loader/src/quote.js"))))
         .replace("/*FOLLOW*/", &guard("suivi", &read(Path::new("../loader/src/follow.js"))))
         .replace("/*WORK*/", &guard("mode Work", &work))
         .replace("/*MODULE*/", &read(&module))

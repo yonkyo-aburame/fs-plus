@@ -84,6 +84,8 @@
     } else {
       const chat = path === '/chats/stream' ? body.chatId : path.slice(7);
       const field = path === '/chats/stream' ? 'initialContent' : 'content';
+      // Un nouveau message lève l'arrêt demandé avec le bouton ou Échap.
+      if (body[field]) bridge.postMessage('fsplus:control:resume');
       const able = ready && body.clientTools?.includes('run_command');
       if (!able || told.has(chat) || !body[field]) return options;
       told.add(chat);

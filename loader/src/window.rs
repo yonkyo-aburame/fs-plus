@@ -239,8 +239,12 @@ unsafe fn receive(window: HWND, name: &str, value: &str) {
         "control" => match value {
             "on" => crate::control::ask(window),
             "off" => crate::control::stop("off"),
+            "resume" => crate::control::resume(),
             "confirm" => crate::control::set_confirm(true),
             "noconfirm" => crate::control::set_confirm(false),
+            "slow" => crate::control::set_speed(0),
+            "normal" => crate::control::set_speed(1),
+            "fast" => crate::control::set_speed(2),
             _ => control_changed(),
         },
         "work" => crate::work::run(value),
@@ -339,9 +343,10 @@ unsafe extern "system" fn proc(
         }
         _ if message == control_message() => {
             let state = format!(
-                "{}|{}",
+                "{}|{}|{}",
                 crate::control::status(),
-                crate::control::confirm_on() as u8
+                crate::control::confirm_on() as u8,
+                crate::control::speed()
             );
             send("control", &state);
             LRESULT(0)

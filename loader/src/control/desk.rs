@@ -173,13 +173,15 @@ unsafe fn cursor(context: HDC, area: &RECT) {
     if GetCursorInfo(&mut info).is_err() || info.flags != CURSOR_SHOWING {
         return;
     }
+    // Souris masquée : la capture garde la flèche, pour que l'IA sache où elle est.
+    let shape = HICON::from(info.hCursor);
     let mut icon = ICONINFO::default();
-    if GetIconInfo(info.hCursor.into(), &mut icon).is_err() {
+    if GetIconInfo(shape, &mut icon).is_err() {
         return;
     }
     let x = info.ptScreenPos.x - area.left - icon.xHotspot as i32;
     let y = info.ptScreenPos.y - area.top - icon.yHotspot as i32;
-    let _ = DrawIconEx(context, x, y, info.hCursor.into(), 0, 0, 0, None, DI_NORMAL);
+    let _ = DrawIconEx(context, x, y, shape, 0, 0, 0, None, DI_NORMAL);
     let _ = DeleteObject(icon.hbmMask.into());
     let _ = DeleteObject(icon.hbmColor.into());
 }

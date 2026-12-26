@@ -104,7 +104,7 @@ pub fn glide(to: POINT) -> Outcome<()> {
             x: at(from.x, to.x),
             y: at(from.y, to.y),
         })?;
-        std::thread::sleep(STEP);
+        super::pause_between(STEP.as_millis() as u64);
     }
     Ok(())
 }
@@ -129,7 +129,7 @@ pub fn click(p: POINT, button: &str, count: i32) -> Outcome<()> {
         send(&[mouse(down, 0, 0, 0)])?;
         std::thread::sleep(Duration::from_millis(40));
         send(&[mouse(up, 0, 0, 0)])?;
-        std::thread::sleep(Duration::from_millis(60));
+        super::pause_between(60);
     }
     Ok(())
 }
@@ -166,7 +166,7 @@ pub fn scroll(p: POINT, direction: &str, amount: i32) -> Outcome<()> {
     for _ in 0..amount.clamp(1, 30) {
         allowed()?;
         send(&[mouse(flags, 0, 0, sign * WHEEL_DELTA as i32)])?;
-        std::thread::sleep(Duration::from_millis(30));
+        super::pause_between(30);
     }
     Ok(())
 }
@@ -231,7 +231,7 @@ pub fn write(text: &str) -> Outcome<()> {
                 ])?;
             }
         }
-        std::thread::sleep(STEP);
+        super::pause_between(STEP.as_millis() as u64);
     }
     Ok(())
 }

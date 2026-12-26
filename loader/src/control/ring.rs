@@ -62,6 +62,11 @@ pub fn active() -> bool {
     CALLS.load(SeqCst) > 0 || now() < UNTIL.load(SeqCst)
 }
 
+/// La tâche est terminée : plus rien à afficher avant le prochain geste.
+pub fn rest() {
+    UNTIL.store(0, SeqCst);
+}
+
 pub fn start() {
     now();
     std::thread::spawn(|| {
@@ -144,7 +149,7 @@ unsafe fn run() -> Result<()> {
         let down = GetAsyncKeyState(VK_ESCAPE.0 as i32) < 0;
         if down && !held && now() > OWN_ESCAPE.load(SeqCst) {
             if escaped > 0 && now() - escaped < 800 {
-                super::stop("stopped");
+                super::pause();
             }
             escaped = now();
         }
@@ -165,8 +170,9 @@ unsafe fn run() -> Result<()> {
         if clicked {
             pulse = 0.0;
         }
-        place.0 += (x - place.0) * 0.16;
-        place.1 += (y - place.1) * 0.16;
+        let follow = [0.08, 0.16, 0.35][super::speed() as usize];
+        place.0 += (x - place.0) * follow;
+        place.1 += (y - place.1) * follow;
         // Le clic se voit quand l'anneau est arrivé.
         if (x - place.0).hypot(y - place.1) < 6.0 {
             pulse = (pulse + 0.03).min(1.0);
